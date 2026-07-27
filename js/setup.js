@@ -2,26 +2,31 @@ main();
 async function main() {
 	let codeVerifier = generateCodeVerifier();
 	let codeChallenge = generateCodeChallenge(codeVerifier);
-	let queryString = {
+	let redirectUri = 'tesla://auth/callback';
+	let state = generateOAuthState();
+
+	await chrome.runtime.sendMessage({
+		type: 'init',
+		codeVerifier,
+		codeChallenge,
+		redirectUri,
+		state
+	});
+
+	let authUrl = 'https://auth.tesla.com/oauth2/v3/authorize?' + new URLSearchParams({
 //        audience: '',
 		client_id: 'ownerapi',
 		code_challenge: codeChallenge,
 		code_challenge_method: 'S256',
 		locale: 'en',
 		prompt: 'login',
-		redirect_uri: 'tesla://auth/callback',
+		redirect_uri: redirectUri,
 		response_type: 'code',
-		scope: 'openid email offline_access phone',
-		state: generateCodeChallenge(generateCodeVerifier())
-	};
+		scope: 'openid email offline_access',
+		state
+	}).toString();
 
-	await chrome.runtime.sendMessage({
-		type: 'init',
-		codeVerifier,
-		codeChallenge
-	});
-
-	location.href = 'https://auth.tesla.com/oauth2/v3/authorize?' + Object.keys(queryString).map(k => `${k}=${encodeURIComponent(queryString[k])}`).join('&');
+	window.location.href = authUrl;
 }
 
 function generateCodeVerifier() {
@@ -33,6 +38,11 @@ function generateCodeVerifier() {
 		output += chars[rand];
 	}
 	return output;
+}
+
+function generateOAuthState() {
+	// Generate a random OAuth state value so the redirect response can be validated against CSRF.
+	return crypto.randomUUID().replace(/-/g, '');
 }
 
 function generateCodeChallenge(verifier) {

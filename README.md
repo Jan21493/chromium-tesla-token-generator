@@ -4,16 +4,14 @@ There are a number of useful third-party services and apps that integrate with T
 but as of yet Tesla doesn't have an OAuth API that's open to the public. The only way to get access to Tesla product
 data, therefore, is using an authentication token.
 
-This extension for Chrome and Chromium based browsers enables you to get those tokens easily and safely. All
-communication goes directly to tesla.com; in fact, auth.tesla.com is the only origin declared in the extension's
-manifest so Chromium's security model prevents sending credentials or any other data to any server besides Tesla.
+This extension for Chrome and Chromium based browsers enables you to get those tokens easily and safely. The Tesla
+sign-in flow uses Tesla's `tesla://auth/callback` redirect, which the extension redirects back into its local auth
+page to complete the OAuth/token exchange. auth.tesla.com is the only remote origin declared in the extension's
+manifest.
 
-**Why is the extension requesting access to read my browsing history?** Because of the way that Tesla's authentication
-server works, it's necessary to watch your browsing traffic to detect when the login has completed. This particular
-login request is the only thing that the extension is watching for.
-Tesla now finishes login through `tesla://auth/callback`; the extension captures that redirect and never sends it anywhere.
-
-Extension is updated to work with Tesla callback URL update (July 21, 2026)
+**Why is the extension requesting webNavigation and declarativeNetRequest access?** Those permissions are used only to
+detect Tesla's OAuth callback and bring that redirect back into the extension without inspecting unrelated browsing
+traffic.
 
 Once you have the extension installed, click the Access Token Generator for Tesla button on your toolbar to get started.
 

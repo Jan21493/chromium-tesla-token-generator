@@ -9,7 +9,8 @@
 	},
 	"permissions": [
 		"storage",
-		"webRequest"
+		"webNavigation",
+		"declarativeNetRequest"
 	],
 	"host_permissions": [
 		"https://auth.tesla.com/*"
